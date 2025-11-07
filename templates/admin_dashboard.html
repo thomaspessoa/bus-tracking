@@ -34,6 +34,7 @@
                     <th>Detalhes da Viagem (Destino/Horário/Ônibus)</th> 
                     <th>Horário de Início (UTC)</th> 
                     <th>Status</th>
+                    <th>Velocidade (km/h)</th>
                     <th>Latitude</th>
                     <th>Longitude</th>
                     <th>Última Atualização de Localização</th> 
@@ -47,6 +48,7 @@
                     <td>{{ trip.schedule }}</td> 
                     <td>{{ trip.start_time.strftime('%Y-%m-%d %H:%M:%S') if trip.start_time else 'N/D' }}</td> 
                     <td>{{ trip.status }}</td> 
+                    <td>{{ "%.2f"|format(trip.current_speed) if trip.current_speed is not none else 'N/D' }}</td>
                     <td>{{ "%.5f"|format(trip.current_latitude) if trip.current_latitude is not none else 'N/D' }}</td> 
                     <td>{{ "%.5f"|format(trip.current_longitude) if trip.current_longitude is not none else 'N/D' }}</td> 
                     <td>{{ trip.last_location_update.strftime('%Y-%m-%d %H:%M:%S') if trip.last_location_update else 'N/D' }}</td>
@@ -120,8 +122,10 @@
                     }
 
                     // Atualizado conteúdo do popup
+                    const speed = bus.speed !== null ? parseFloat(bus.speed).toFixed(2) : 'N/D';
                     const popupContent = `<b>Motorista (Login):</b> ${bus.driver_username}<br>
                                           <b>Nome na Viagem:</b> ${bus.nome_motorista_viagem || 'N/D'}<br>
+                                          <b>Velocidade:</b> ${speed} km/h<br>
                                           <b>ID da Viagem:</b> ${bus.trip_id}<br>
                                           <b>Detalhes:</b> ${bus.schedule || 'N/D'}<br> 
                                           <b>Última Atualização:</b> ${bus.last_update}`;

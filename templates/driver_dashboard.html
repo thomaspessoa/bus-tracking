@@ -75,19 +75,20 @@
         let watchId = null;
         const locationStatusEl = document.getElementById('location-status');
 
-        function sendLocation(latitude, longitude) {
+        function sendLocation(latitude, longitude, speed) {
+            const speedKmh = speed ? (speed * 3.6).toFixed(2) : 0;
             fetch("{{ url_for('update_location') }}", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ latitude: latitude, longitude: longitude })
+                body: JSON.stringify({ latitude: latitude, longitude: longitude, speed: speedKmh })
             })
             .then(response => response.json())
             .then(data => {
                 console.log('Atualização de localização:', data);
                 if (data.status === 'success') {
-                    if (locationStatusEl) locationStatusEl.textContent = `Localização atualizada: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} às ${new Date().toLocaleTimeString()}`;
+                    if (locationStatusEl) locationStatusEl.textContent = `Localização: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} | Velocidade: ${speedKmh} km/h @ ${new Date().toLocaleTimeString()}`;
                 } else {
                     if (locationStatusEl) locationStatusEl.textContent = `Erro ao atualizar localização: ${data.message}`;
                     console.error('Erro do servidor:', data.message);
@@ -104,8 +105,9 @@
                 (position) => {
                     const lat = position.coords.latitude;
                     const lon = position.coords.longitude;
-                    console.log(`Observando localização: Lat: ${lat}, Lon: ${lon}`);
-                    sendLocation(lat, lon);
+                    const speed = position.coords.speed;
+                    console.log(`Observando localização: Lat: ${lat}, Lon: ${lon}, Speed: ${speed}`);
+                    sendLocation(lat, lon, speed);
                 },
                 (error) => {
                     console.error("Erro ao obter localização:", error);

@@ -71,7 +71,7 @@ class LocationTests(BaseTestCase):
         response = self.client.post('/update_location', json={'latitude': 'not-a-float', 'longitude': -118.0})
         self.assertEqual(response.status_code, 400)
         json_response = json.loads(response.data.decode('utf-8'))
-        self.assertIn('Formato de latitude ou longitude inválido.', json_response['message']) # Corrected Unicode
+        self.assertIn('Formato de latitude, longitude ou velocidade inválido.', json_response['message'])
         self.logout()
 
     def test_update_location_not_driver(self):
