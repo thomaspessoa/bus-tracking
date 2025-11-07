@@ -34,6 +34,7 @@ class Trip(db.Model): # db.Model será resolvido quando db for inicializado com 
     status = db.Column(db.String(20), nullable=False, default='pending') # ex: 'pending', 'active', 'completed'
     current_latitude = db.Column(db.Float, nullable=True)
     current_longitude = db.Column(db.Float, nullable=True)
+    current_speed = db.Column(db.Float, nullable=True)
     last_location_update = db.Column(db.DateTime, nullable=True)
     numero_onibus = db.Column(db.String(50), nullable=True) # Novo campo para número do ônibus
     data_viagem = db.Column(db.Date, nullable=True) # Novo campo para data da viagem
@@ -271,11 +272,12 @@ def create_app(config_name='default'):
         try:
             active_trip.current_latitude = float(data['latitude'])
             active_trip.current_longitude = float(data['longitude'])
+            active_trip.current_speed = float(data.get('speed', 0.0) or 0.0)
             active_trip.last_location_update = datetime.utcnow()
             db.session.commit()
             return jsonify({'status': 'success', 'message': 'Localização atualizada.'}) # Traduzido
-        except ValueError:
-            return jsonify({'status': 'error', 'message': 'Formato de latitude ou longitude inválido.'}), 400 # Traduzido
+        except (ValueError, TypeError):
+            return jsonify({'status': 'error', 'message': 'Formato de latitude, longitude ou velocidade inválido.'}), 400 # Traduzido
         except Exception as e:
             db.session.rollback()
             app.logger.error(f"Erro ao atualizar localização: {e}") # Mantido, log de erro
@@ -299,6 +301,7 @@ def create_app(config_name='default'):
                 'nome_motorista_viagem': trip.nome_motorista_viagem, # Adicionado nome da viagem
                 'latitude': trip.current_latitude,
                 'longitude': trip.current_longitude,
+                'speed': trip.current_speed,
                 'schedule': trip.schedule, # Este é o schedule_info simplificado
                 'last_update': trip.last_location_update.strftime('%Y-%m-%d %H:%M:%S UTC') if trip.last_location_update else 'N/D' 
             })
